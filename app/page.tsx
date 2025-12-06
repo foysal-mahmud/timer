@@ -203,6 +203,20 @@ export default function TimerPage() {
     return () => clearInterval(interval);
   }, [mounted]);
 
+  const timeDisplay = timeLeft !== null ? formatTime(timeLeft) : null;
+  const isAlarm = timeLeft !== null && timeLeft <= 60 && timeLeft > 0; // Last 1 minute
+
+  // Update document title with timer countdown
+  useEffect(() => {
+    if (timeDisplay && isRunning && timeLeft !== null && timeLeft > 0) {
+      document.title = `${timeDisplay.hours}:${timeDisplay.minutes}:${timeDisplay.seconds} - Focus Timer`;
+    } else if (timeLeft === null || !isRunning) {
+      document.title = 'Focus Timer - Study Session Timer';
+    } else if (isFinished) {
+      document.title = '⏰ Finished! - Focus Timer';
+    }
+  }, [timeDisplay, isRunning, timeLeft, isFinished]);
+
   // Timer countdown
   useEffect(() => {
     if (timeLeft === null || !isRunning) return;
@@ -286,9 +300,6 @@ export default function TimerPage() {
       setShowResetModal(false);
     }
   }, [selectedPreset]);
-
-  const timeDisplay = timeLeft !== null ? formatTime(timeLeft) : null;
-  const isAlarm = timeLeft !== null && timeLeft <= 60 && timeLeft > 0; // Last 1 minute
 
   const formatDate = (date: Date) => {
     const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
