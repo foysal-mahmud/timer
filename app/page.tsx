@@ -143,6 +143,7 @@ export default function TimerPage() {
   const [showWarningModal, setShowWarningModal] = useState(false);
   const [showResetModal, setShowResetModal] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const intervalRef = useRef<NodeJS.Timeout | null>(null);
 
   // Handle client-side mounting and load from localStorage
   useEffect(() => {
@@ -219,6 +220,12 @@ export default function TimerPage() {
 
   // Timer countdown
   useEffect(() => {
+    // Clear any existing interval first
+    if (intervalRef.current) {
+      clearInterval(intervalRef.current);
+      intervalRef.current = null;
+    }
+
     if (timeLeft === null || !isRunning) return;
 
     if (timeLeft <= 0) {
@@ -228,7 +235,7 @@ export default function TimerPage() {
       return;
     }
 
-    const interval = setInterval(() => {
+    intervalRef.current = setInterval(() => {
       setTimeLeft((prev) => {
         if (prev === null || prev <= 1) {
           setIsRunning(false);
@@ -240,8 +247,13 @@ export default function TimerPage() {
       });
     }, 1000);
 
-    return () => clearInterval(interval);
-  }, [timeLeft, isRunning]);
+    return () => {
+      if (intervalRef.current) {
+        clearInterval(intervalRef.current);
+        intervalRef.current = null;
+      }
+    };
+  }, [isRunning]); // Only depend on isRunning, not timeLeft
 
   // Play alarm sound when timer finishes
   useEffect(() => {
