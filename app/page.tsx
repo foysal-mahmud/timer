@@ -444,6 +444,33 @@ export default function TimerPage() {
             transition={{ duration: 0.2 }}
             className="flex flex-col items-center justify-center mb-8 w-full"
           >
+            {/* Active timer indicator */}
+            {selectedPreset !== null && (
+              <motion.div
+                initial={{ opacity: 0, y: -10 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="mb-8 mt-4 px-4 py-2 bg-blue-500/20 dark:bg-blue-400/20 backdrop-blur-md rounded-lg border border-blue-500/50 dark:border-blue-400/50 shadow-lg"
+              >
+                <div className="flex items-center gap-2 text-sm sm:text-base">
+                  <motion.span
+                    animate={isRunning ? {
+                      scale: [1, 1.2, 1],
+                    } : {}}
+                    transition={{
+                      duration: 1.5,
+                      repeat: isRunning ? Infinity : 0,
+                      ease: 'easeInOut'
+                    }}
+                    className="text-blue-600 dark:text-blue-400 font-bold"
+                  >
+                    {isRunning ? '▶' : '⏸'}
+                  </motion.span>
+                  <span className="text-gray-900 dark:text-white font-semibold">
+                    {isRunning ? '実行中' : '一時停止'}: {selectedPreset}分のタイマー
+                  </span>
+                </div>
+              </motion.div>
+            )}
             <div className="flex items-center justify-center gap-1 sm:gap-2 md:gap-3 lg:gap-4 flex-wrap max-w-full">
               {/* Hours - small gap between digits */}
               <div className="flex gap-0.5 sm:gap-1">
@@ -618,35 +645,68 @@ export default function TimerPage() {
             ✨ Select Study Duration ✨
             </h2>
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
-              {PRESET_TIMES.map((preset, index) => (
-                <motion.button
-                  key={preset.label}
-                  initial={{ opacity: 0, scale: 0.8 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  transition={{ delay: index * 0.1, duration: 0.2 }}
-                  whileHover={{ 
-                    scale: 1.05, 
-                    y: -5,
-                    transition: { duration: 0.1, ease: 'easeOut' }
-                  }}
-                  whileTap={{ scale: 0.95 }}
-                  onClick={() => startTimer(preset.minutes)}
-                  className={`
-                    bg-gradient-to-br ${GRADIENT_COLORS[index % GRADIENT_COLORS.length]}
-                    backdrop-blur-md rounded-2xl p-6
-                    border-2 border-white/30 dark:border-gray-600/30
-                    shadow-xl hover:shadow-2xl
-                    transition-all duration-75
-                  `}
-                >
-                  <div className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white mb-2">
-                    {preset.minutes < 1 ? `${Math.round(preset.minutes * 60)} 秒` : `${preset.minutes} 分`}
-                  </div>
-                  <div className="text-sm text-gray-600 dark:text-gray-300">
-                    {preset.minutes < 1 ? `${Math.round(preset.minutes * 60)} seconds` : `${preset.minutes} minutes`}
-                  </div>
-                </motion.button>
-              ))}
+              {PRESET_TIMES.map((preset, index) => {
+                const isSelected = selectedPreset === preset.minutes;
+                const isActive = isSelected && isRunning;
+                return (
+                  <motion.button
+                    key={preset.label}
+                    initial={{ opacity: 0, scale: 0.8 }}
+                    animate={{ 
+                      opacity: 1, 
+                      scale: 1,
+                      borderColor: isActive ? 'rgba(59, 130, 246, 1)' : isSelected ? 'rgba(34, 197, 94, 1)' : undefined,
+                    }}
+                    transition={{ delay: index * 0.1, duration: 0.2 }}
+                    whileHover={{ 
+                      scale: 1.05, 
+                      y: -5,
+                      transition: { duration: 0.1, ease: 'easeOut' }
+                    }}
+                    whileTap={{ scale: 0.95 }}
+                    onClick={() => startTimer(preset.minutes)}
+                    className={`
+                      bg-gradient-to-br ${GRADIENT_COLORS[index % GRADIENT_COLORS.length]}
+                      backdrop-blur-md rounded-2xl p-6
+                      border-2 ${isActive 
+                        ? 'border-blue-500 dark:border-blue-400 shadow-blue-500/50' 
+                        : isSelected 
+                        ? 'border-green-500 dark:border-green-400 shadow-green-500/50' 
+                        : 'border-white/30 dark:border-gray-600/30'}
+                      shadow-xl hover:shadow-2xl
+                      transition-all duration-75
+                      relative
+                      ${isActive ? 'ring-4 ring-blue-500/30 dark:ring-blue-400/30' : ''}
+                      animated-gradient-overlay
+                    `}
+                  >
+                    {isActive && (
+                      <motion.div
+                        initial={{ scale: 0 }}
+                        animate={{ scale: 1 }}
+                        className="absolute -top-2 -right-2 bg-blue-500 dark:bg-blue-400 text-white rounded-full w-6 h-6 flex items-center justify-center text-xs font-bold shadow-lg"
+                      >
+                        ▶
+                      </motion.div>
+                    )}
+                    {isSelected && !isRunning && (
+                      <motion.div
+                        initial={{ scale: 0 }}
+                        animate={{ scale: 1 }}
+                        className="absolute -top-2 -right-2 bg-green-500 dark:bg-green-400 text-white rounded-full w-6 h-6 flex items-center justify-center text-xs font-bold shadow-lg"
+                      >
+                        ⏸
+                      </motion.div>
+                    )}
+                    <div className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white mb-2">
+                      {preset.minutes < 1 ? `${Math.round(preset.minutes * 60)} 秒` : `${preset.minutes} 分`}
+                    </div>
+                    <div className="text-sm text-gray-600 dark:text-gray-300">
+                      {preset.minutes < 1 ? `${Math.round(preset.minutes * 60)} seconds` : `${preset.minutes} minutes`}
+                    </div>
+                  </motion.button>
+                );
+              })}
             </div>
           </motion.div>
         )}
